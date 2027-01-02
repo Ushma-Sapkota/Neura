@@ -50,3 +50,10 @@ def explain(db: Session, user_id, concept_id: int) -> dict:
         "concept_id": concept_id, "name": name, "priority": round(rec.priority), "reason": rec.reason,
         "signals": [{"key": k, "label": SIGNAL_LABELS[k], "weight": round(w * 100), "value": round(rec.signals[k] * 100), "points": round(w * rec.signals[k] * 100, 1)} for k, w in WEIGHTS.items()],
     }
+
+def save_feedback(db: Session, user_id, concept_id: int, useful: bool) -> None:
+    #stores one YES / NOT YET press in recommendation_feedback
+    if db.scalar(text("SELECT 1 FROM concept WHERE id = :i"), {"i": concept_id}) is None:
+        raise HTTPException(404, "Concept not found")
+    db.execute(text("INSERT INTO recommendation_feedback (user_id, concept_id, useful) VALUES (:u, :c, :f)"),{"u": user_id, "c": concept_id, "f": useful})
+    db.commit()
